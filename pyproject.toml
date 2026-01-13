@@ -1,0 +1,172 @@
+[build-system]
+requires = ["setuptools>=67.0", "setuptools_scm[toml]>=7.1"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+readme = { file = ["README.md"] }
+
+[tool.setuptools.package-data]
+python_ddd_lib_no_docker_no_requirements_no_pypi = ["py.typed"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0-dev"
+write_to = "python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py"
+
+[tool.setuptools.packages.find]
+exclude = ["tests*", "docs*"]
+
+[project]
+name = "python_ddd_lib_no_docker_no_requirements_no_pypi"
+description = ""
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.10"
+license = { "file" = "LICENSE" }
+authors = [{ "name" = "" }]
+dependencies = [
+  "jinja2",
+  "pydantic~=2.0",
+  "pydantic-settings",
+]
+dynamic = ["version"]
+
+[dependency-groups]
+dev = [
+  "build",
+  "dapperdata",
+  "glom",
+  "greenlet",
+  "mypy",
+  "poethepoet>=0.40.0",
+  "pytest",
+  "pytest-asyncio",
+  "pytest-cov",
+  "pytest-pretty",
+  "ruamel.yaml",
+  "ruff",
+  "tombi",
+  "uv",
+]
+
+[tool.ruff]
+exclude = [
+  ".venv",
+  "./python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py"
+]
+line-length = 120
+
+[tool.coverage.run]
+concurrency = ["thread", "greenlet"]
+omit = [
+  "./python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py",
+  "./python_ddd_lib_no_docker_no_requirements_no_pypi/__init__.py",
+  "./tests/*",
+]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+check_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = false
+disallow_untyped_defs = true
+no_implicit_optional = true
+plugins = ["pydantic.mypy"]
+strict_optional = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[tool.uv]
+exclude-newer = "1 week"
+
+[tool.poe]
+# Set environment variables for all tasks
+envfile = ".env"
+
+[tool.poe.env]
+PACKAGE_SLUG = "python_ddd_lib_no_docker_no_requirements_no_pypi"
+
+# Environment Setup
+[tool.poe.tasks.install]
+help = "Install dependencies and set up virtual environment"
+sequence = ["sync"]
+
+[tool.poe.tasks.sync]
+help = "Sync dependencies with uv.lock"
+cmd = "uv sync --group dev"
+
+[tool.poe.tasks.pre-commit]
+help = "Install pre-commit hooks"
+cmd = "pre-commit install"
+
+# Formatting (Auto-fix)
+[tool.poe.tasks.chores]
+help = "Run all formatting fixes (ruff, black, dapperdata, tomlsort)"
+sequence = ["ruff-fixes", "black-fixes", "dapperdata-fixes", "tomlsort-fixes"]
+
+[tool.poe.tasks.ruff-fixes]
+help = "Auto-fix ruff issues"
+cmd = "uv run ruff check . --fix"
+
+[tool.poe.tasks.black-fixes]
+help = "Auto-format code with ruff using the black format"
+cmd = "uv run ruff format ."
+
+[tool.poe.tasks.dapperdata-fixes]
+help = "Auto-format data files"
+cmd = "uv run python -m dapperdata.cli pretty . --no-dry-run"
+
+[tool.poe.tasks.tomlsort-fixes]
+help = "Auto-format TOML files"
+shell = "tombi format $(find . -not -path './.venv/*' -name '*.toml')"
+
+# Testing and Validation
+[tool.poe.tasks.tests]
+help = "Run all tests and checks (pytest, ruff, black, mypy, dapperdata, tomlsort)"
+sequence = ["install", "pytest", "ruff-check", "black-check", "mypy-check", "dapperdata-check", "tomlsort-check"]
+
+[tool.poe.tasks.pytest]
+help = "Run pytest with coverage report"
+cmd = "uv run pytest --cov=./${PACKAGE_SLUG} --cov-report=term-missing tests"
+
+[tool.poe.tasks.pytest-loud]
+help = "Run pytest with debug logging enabled"
+cmd = "uv run pytest --log-cli-level=DEBUG --log-cli=true --cov=./${PACKAGE_SLUG} --cov-report=term-missing tests"
+
+# Code Quality Checks
+[tool.poe.tasks.ruff-check]
+help = "Check code with ruff linter"
+cmd = "uv run ruff check"
+
+[tool.poe.tasks.black-check]
+help = "Check code formatting with ruff format using the black format"
+cmd = "uv run ruff format . --check"
+
+[tool.poe.tasks.mypy-check]
+help = "Run type checking with mypy"
+cmd = "uv run mypy ${PACKAGE_SLUG}"
+
+[tool.poe.tasks.dapperdata-check]
+help = "Check data file formatting"
+cmd = "uv run python -m dapperdata.cli pretty ."
+
+[tool.poe.tasks.tomlsort-check]
+help = "Check TOML file linting and formatting"
+sequence = [
+  {shell = "tombi lint $(find . -not -path './.venv/*' -name '*.toml')"},
+  {shell = "tombi format $(find . -not -path './.venv/*' -name '*.toml') --check"}
+]
+
+# Dependency Management
+[tool.poe.tasks.lock]
+help = "Update and lock dependencies"
+cmd = "uv lock --upgrade"
+
+[tool.poe.tasks.lock-check]
+help = "Check if lock file is up to date"
+cmd = "uv lock --check"
+
+# Packaging
+[tool.poe.tasks.build]
+help = "Build the package"
+sequence = ["install", {cmd = "uv run python -m build"}]
