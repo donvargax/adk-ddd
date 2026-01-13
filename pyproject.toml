@@ -33,10 +33,15 @@ dynamic = ["version"]
 dev = [
   "build",
   "dapperdata",
+  "debugpy>=1.8.19",
+  "flake8>=7.3.0",
+  "flake8-async>=25.7.1",
   "glom",
   "greenlet",
   "mypy",
   "poethepoet>=0.40.0",
+  "pre-commit>=4.5.1",
+  "pyright>=1.1.407",
   "pytest",
   "pytest-asyncio",
   "pytest-cov",
@@ -45,6 +50,7 @@ dev = [
   "ruff",
   "tombi",
   "uv",
+  "wemake-python-styleguide>=1.5.0",
 ]
 
 [tool.ruff]
@@ -52,7 +58,10 @@ exclude = [
   ".venv",
   "./python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py"
 ]
-line-length = 120
+line-length = 120 # keep in sync with 'max-line-length' flake8 config in setup.cfg
+
+[tool.ruff.format]
+indent-style = "space"
 
 [tool.coverage.run]
 concurrency = ["thread", "greenlet"]
@@ -63,6 +72,7 @@ omit = [
 ]
 
 [tool.pytest.ini_options]
+asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.mypy]
