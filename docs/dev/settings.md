@@ -6,8 +6,8 @@ This project uses [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/
 
 The settings system is organized into multiple modules:
 
-- **`python_ddd_lib_no_docker_no_requirements_no_pypi/conf/settings.py`**: Main Settings class
-- **`python_ddd_lib_no_docker_no_requirements_no_pypi/settings.py`**: Global settings instance
+- **`app/app_utils/settings.py`**: Main Settings class
+
 
 ## Accessing Settings
 
@@ -16,7 +16,7 @@ The settings system is organized into multiple modules:
 A pre-configured settings instance is available throughout the application:
 
 ```python
-from python_ddd_lib_no_docker_no_requirements_no_pypi.conf import settings
+from app.app_utils.settings import settings
 
 # Access settings
 print(settings.project_name)
@@ -49,7 +49,7 @@ echo 'DATABASE_URL="postgresql+asyncpg://user:pass@localhost/mydb"' >> .env
 The settings system automatically loads from `.env` files in the project root:
 
 ```python
-# python_ddd_lib_no_docker_no_requirements_no_pypi/conf/settings.py
+# app/app_utils/settings.py
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -85,7 +85,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # Application
-    project_name: str = "python_ddd_lib_no_docker_no_requirements_no_pypi"
+    project_name: str = "app"
     version: str = "0.1.0"
     debug: bool = False
 ```
@@ -97,7 +97,7 @@ class Settings(BaseSettings):
 Add new fields to the Settings class:
 
 ```python
-# python_ddd_lib_no_docker_no_requirements_no_pypi/conf/settings.py
+# app/app_utils/settings.py
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
@@ -152,7 +152,7 @@ class EmailSettings(BaseModel):
     from_address: str = "noreply@example.com"
 
 class Settings(BaseSettings):
-    project_name: str = "python_ddd_lib_no_docker_no_requirements_no_pypi"
+    project_name: str = "app"
 
     # Nested settings
     email: EmailSettings = EmailSettings()
@@ -169,7 +169,7 @@ export EMAIL__FROM_ADDRESS="noreply@myapp.com"
 Access nested settings:
 
 ```python
-from python_ddd_lib_no_docker_no_requirements_no_pypi.conf import settings
+from app.app_utils.settings import settings
 
 print(settings.email.smtp_host)
 print(settings.email.from_address)
@@ -267,7 +267,7 @@ from typing import Optional
 
 class Settings(BaseSettings):
     # Core settings
-    project_name: str = "python_ddd_lib_no_docker_no_requirements_no_pypi"
+    project_name: str = "app"
     debug: bool = False
 
     # Optional feature settings
@@ -351,8 +351,8 @@ Test that settings are properly instantiated and accessible:
 
 ```python
 # tests/test_settings.py
-from python_ddd_lib_no_docker_no_requirements_no_pypi.settings import settings
-from python_ddd_lib_no_docker_no_requirements_no_pypi.conf.settings import Settings
+from app.settings import settings
+from app.conf.settings import Settings
 
 
 def test_settings_exists():
@@ -383,7 +383,7 @@ def test_settings_has_debug():
 Test that Settings properly inherits from base classes:
 
 ```python
-from python_ddd_lib_no_docker_no_requirements_no_pypi.conf.cache import CacheSettings
+from app.conf.cache import CacheSettings
 
 
 def test_settings_inherits_from_cache_settings():
@@ -454,7 +454,7 @@ Test cache-related settings when cache is enabled:
 ```python
 def test_cache_configuration_exists():
     """Test that cache configuration is present."""
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.conf.cache import CacheSettings
+    from app.conf.cache import CacheSettings
 
     cache_settings = CacheSettings()
     assert hasattr(cache_settings, "cache_backend")
@@ -492,7 +492,7 @@ def test_settings(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "sqlite:///test.db")
     monkeypatch.setenv("CACHE_BACKEND", "memory")
 
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.conf.settings import Settings
+    from app.conf.settings import Settings
     return Settings()
 
 
@@ -502,7 +502,7 @@ def production_settings(monkeypatch):
     monkeypatch.setenv("DEBUG", "False")
     monkeypatch.setenv("DATABASE_URL", "postgresql://prod/db")
 
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.conf.settings import Settings
+    from app.conf.settings import Settings
     return Settings()
 
 
@@ -536,7 +536,7 @@ def test_settings_with_all_features():
 
 def test_cache_settings_conditional():
     """Test cache settings are available when cache is enabled."""
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.conf import settings
+    from app.app_utils.settings import settings
 
     if hasattr(settings, "cache_backend"):
         assert settings.cache_backend in ["memory", "redis"]

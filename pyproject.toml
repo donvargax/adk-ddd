@@ -1,36 +1,41 @@
 [build-system]
-requires = ["setuptools>=67.0", "setuptools_scm[toml]>=7.1"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.setuptools.dynamic]
-readme = { file = ["README.md"] }
-
-[tool.setuptools.package-data]
-python_ddd_lib_no_docker_no_requirements_no_pypi = ["py.typed"]
-
-[tool.setuptools_scm]
-fallback_version = "0.0.0-dev"
-write_to = "python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py"
-
-[tool.setuptools.packages.find]
-exclude = ["tests*", "docs*"]
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
 
 [project]
-name = "python_ddd_lib_no_docker_no_requirements_no_pypi"
-description = ""
+name = "adk-agent-from-ddd"
+version = "0.1.0"
+description = "ADK ReAct agent with DDD utilities for settings and templates"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.10"
-license = { "file" = "LICENSE" }
-authors = [{ "name" = "" }]
+requires-python = ">=3.10,<3.14"
+license = { file = "LICENSE" }
+authors = [{ name = "donvargax" }]
 dependencies = [
+  # ADK Core (required)
+  "google-adk>=1.15.0,<2.0.0",
+  "opentelemetry-instrumentation-google-genai>=0.1.0,<1.0.0",
+  "gcsfs>=2024.11.0",
+  "google-cloud-logging>=3.12.0,<4.0.0",
+  "google-cloud-aiplatform[evaluation,agent-engines]>=1.118.0,<2.0.0",
+  "protobuf>=6.31.1,<7.0.0",
+
+  # DDD utilities (preserved)
   "jinja2",
   "pydantic~=2.0",
   "pydantic-settings",
 ]
-dynamic = ["version"]
 
 [dependency-groups]
 dev = [
+  # ADK testing
+  "pytest>=8.3.4,<9.0.0",
+  "pytest-asyncio>=0.23.8,<1.0.0",
+  "nest-asyncio>=1.6.0,<2.0.0",
+
+  # DDD quality tools (superior tooling - preserve)
   "build",
   "dapperdata",
   "debugpy>=1.8.19",
@@ -38,42 +43,45 @@ dev = [
   "flake8-async>=25.7.1",
   "glom",
   "greenlet",
-  "mypy",
+  "mypy>=1.15.0,<2.0.0",
   "poethepoet>=0.40.0",
   "pre-commit>=4.5.1",
   "pyright>=1.1.407",
-  "pytest",
-  "pytest-asyncio",
   "pytest-cov",
   "pytest-pretty",
   "ruamel.yaml",
-  "ruff",
+  "ruff>=0.4.6,<1.0.0",
   "tombi",
   "uv",
   "wemake-python-styleguide>=1.5.0",
+  "codespell>=2.2.0,<3.0.0",
+  "types-pyyaml>=6.0.12.20240917,<7.0.0",
+  "types-requests>=2.32.0.20240914,<3.0.0",
 ]
 
 [tool.ruff]
-exclude = [
-  ".venv",
-  "./python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py"
-]
-line-length = 120 # keep in sync with 'max-line-length' flake8 config in setup.cfg
+exclude = [".venv", "./app/_version.py"]
+line-length = 120
+target-version = "py310"
 
 [tool.ruff.format]
 indent-style = "space"
 
-[tool.coverage.run]
-concurrency = ["thread", "greenlet"]
-omit = [
-  "./python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py",
-  "./python_ddd_lib_no_docker_no_requirements_no_pypi/__init__.py",
-  "./tests/*",
+[tool.ruff.lint]
+select = [
+  "E",   # pycodestyle
+  "F",   # pyflakes
+  "W",   # pycodestyle warnings
+  "I",   # isort
+  "C",   # flake8-comprehensions
+  "B",   # flake8-bugbear
+  "UP",  # pyupgrade
+  "RUF", # ruff specific rules
 ]
+ignore = ["E501", "C901", "B006"]
 
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
 
 [tool.mypy]
 check_untyped_defs = true
@@ -85,16 +93,55 @@ plugins = ["pydantic.mypy"]
 strict_optional = true
 warn_return_any = true
 warn_unused_ignores = true
+warn_incomplete_stub = true
+warn_redundant_casts = true
+warn_unreachable = true
+follow_imports = "silent"
+ignore_missing_imports = true
+explicit_package_bases = true
+disable_error_code = ["misc", "no-untyped-call", "no-any-return"]
+exclude = [".venv"]
+
+[tool.codespell]
+ignore-words-list = "rouge"
+skip = "./locust_env/*,uv.lock,.venv,./frontend,**/*.ipynb"
+
+[tool.coverage.run]
+concurrency = ["thread", "greenlet"]
+omit = ["./app/_version.py", "./app/__init__.py", "./tests/*"]
+
+[tool.pytest.ini_options]
+pythonpath = "."
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.uv]
 exclude-newer = "1 week"
 
+[tool.agent-starter-pack]
+name = "adk-agent-from-ddd"
+description = "ADK ReAct agent with DDD utilities"
+base_template = "adk_base"
+agent_directory = "app"
+generated_at = "2026-01-12T00:00:00.000000+00:00"
+asp_version = "0.29.3"
+
+[tool.agent-starter-pack.create_params]
+deployment_target = "agent_engine"
+session_type = "none"
+cicd_runner = "skip"
+include_data_ingestion = false
+datastore = "none"
+frontend_type = "None"
+
+[tool.dapperdata]
+exclude_paths = [".venv", ".git", ".vscode", ".devcontainer"]
+
 [tool.poe]
-# Set environment variables for all tasks
 envfile = ".env"
 
 [tool.poe.env]
-PACKAGE_SLUG = "python_ddd_lib_no_docker_no_requirements_no_pypi"
+PACKAGE_SLUG = "app"
 
 # Environment Setup
 [tool.poe.tasks.install]
@@ -109,10 +156,21 @@ cmd = "uv sync --group dev"
 help = "Install pre-commit hooks"
 cmd = "pre-commit install"
 
+# ADK-specific tasks
+[tool.poe.tasks.playground]
+help = "Launch ADK playground with auto-reload"
+cmd = "uv run adk web . --port 8501 --reload_agents"
+
+[tool.poe.tasks.deploy]
+help = "Deploy agent to Vertex AI Agent Engine"
+shell = "uv export --no-hashes --no-header --no-dev --no-emit-project > app/app_utils/.requirements.txt && uv run -m app.app_utils.deploy --source-packages=./app --entrypoint-module=app.agent_engine_app --entrypoint-object=agent_engine --requirements-file=app/app_utils/.requirements.txt"
+
 # Formatting (Auto-fix)
 [tool.poe.tasks.chores]
-help = "Run all formatting fixes (ruff, black, dapperdata, tomlsort)"
-sequence = ["ruff-fixes", "black-fixes", "dapperdata-fixes", "tomlsort-fixes"]
+#help = "Run all formatting fixes (ruff, black, dapperdata, tomlsort)"
+#sequence = ["ruff-fixes", "black-fixes", "dapperdata-fixes", "tomlsort-fixes"]
+help = "Run all formatting fixes (ruff, black)"
+sequence = ["ruff-fixes", "black-fixes"]
 
 [tool.poe.tasks.ruff-fixes]
 help = "Auto-fix ruff issues"
@@ -122,26 +180,42 @@ cmd = "uv run ruff check . --fix"
 help = "Auto-format code with ruff using the black format"
 cmd = "uv run ruff format ."
 
-[tool.poe.tasks.dapperdata-fixes]
-help = "Auto-format data files"
-cmd = "uv run python -m dapperdata.cli pretty . --no-dry-run"
-
-[tool.poe.tasks.tomlsort-fixes]
-help = "Auto-format TOML files"
-shell = "tombi format $(find . -not -path './.venv/*' -name '*.toml')"
+# [tool.poe.tasks.dapperdata-fixes]
+# help = "Auto-format data files"
+# cmd = "uv run python -m dapperdata.cli pretty . --no-dry-run"
+#
+# [tool.poe.tasks.tomlsort-fixes]
+# help = "Auto-format TOML files"
+# shell = "tombi format $(find . -not -path './.venv/*' -name '*.toml')"
 
 # Testing and Validation
 [tool.poe.tasks.tests]
 help = "Run all tests and checks (pytest, ruff, black, mypy, dapperdata, tomlsort)"
-sequence = ["install", "pytest", "ruff-check", "black-check", "mypy-check", "dapperdata-check", "tomlsort-check"]
+sequence = [
+  "install",
+  "pytest-unit",
+  "ruff-check",
+  "black-check",
+  "mypy-check",
+  "dapperdata-check",
+  "tomlsort-check",
+]
 
-[tool.poe.tasks.pytest]
+[tool.poe.tasks.pytest-all]
 help = "Run pytest with coverage report"
-cmd = "uv run pytest --cov=./${PACKAGE_SLUG} --cov-report=term-missing tests"
+cmd = "uv run pytest --cov=./app --cov-report=term-missing tests"
 
-[tool.poe.tasks.pytest-loud]
+[tool.poe.tasks.pytest-all-loud]
 help = "Run pytest with debug logging enabled"
-cmd = "uv run pytest --log-cli-level=DEBUG --log-cli=true --cov=./${PACKAGE_SLUG} --cov-report=term-missing tests"
+cmd = "uv run pytest --log-cli-level=DEBUG --log-cli=true --cov=./app --cov-report=term-missing tests"
+
+[tool.poe.tasks.pytest-unit]
+help = "Run pytest with coverage report"
+cmd = "uv run pytest --cov=./app --cov-report=term-missing tests/unit"
+
+[tool.poe.tasks.pytest-unit-loud]
+help = "Run pytest with debug logging enabled"
+cmd = "uv run pytest --log-cli-level=DEBUG --log-cli=true --cov=./app --cov-report=term-missing tests/unit"
 
 # Code Quality Checks
 [tool.poe.tasks.ruff-check]
@@ -154,7 +228,15 @@ cmd = "uv run ruff format . --check"
 
 [tool.poe.tasks.mypy-check]
 help = "Run type checking with mypy"
-cmd = "uv run mypy ${PACKAGE_SLUG}"
+cmd = "uv run mypy app"
+
+[tool.poe.tasks.flake8-check]
+help = "Check code with flake8"
+cmd = "uv run flake8 --count ."
+
+[tool.poe.tasks.pyright-check]
+help = "Check code with pyright"
+cmd = "uv run pyright app tests"
 
 [tool.poe.tasks.dapperdata-check]
 help = "Check data file formatting"
@@ -163,8 +245,8 @@ cmd = "uv run python -m dapperdata.cli pretty ."
 [tool.poe.tasks.tomlsort-check]
 help = "Check TOML file linting and formatting"
 sequence = [
-  {shell = "tombi lint $(find . -not -path './.venv/*' -name '*.toml')"},
-  {shell = "tombi format $(find . -not -path './.venv/*' -name '*.toml') --check"}
+  { shell = "tombi lint $(find . -not -path './.venv/*' -name '*.toml')" },
+  { shell = "tombi format $(find . -not -path './.venv/*' -name '*.toml') --check" },
 ]
 
 # Dependency Management
@@ -179,4 +261,4 @@ cmd = "uv lock --check"
 # Packaging
 [tool.poe.tasks.build]
 help = "Build the package"
-sequence = ["install", {cmd = "uv run python -m build"}]
+sequence = ["install", { cmd = "uv run python -m build" }]

@@ -1,8 +1,8 @@
 """Tests for Jinja2 template service."""
 
 from jinja2 import Environment
-from fastapi.templating import Jinja2Templates
-from python_ddd_lib_no_docker_no_requirements_no_pypi.services.jinja import env, response_templates
+
+from app.app_utils.jinja import env
 
 
 class TestJinja2Environment:
@@ -28,25 +28,6 @@ class TestJinja2Environment:
         assert result == "Hello World!"
 
 
-class TestJinja2Templates:
-    """Test FastAPI Jinja2Templates integration."""
-
-    def test_response_templates_exists(self):
-        """Test that response_templates is properly instantiated."""
-        assert response_templates is not None
-        assert isinstance(response_templates, Jinja2Templates)
-
-    def test_response_templates_has_env(self):
-        """Test that response_templates has environment configured."""
-        assert hasattr(response_templates, "env")
-        assert response_templates.env is not None
-
-    def test_response_templates_uses_custom_env(self):
-        """Test that response_templates uses our custom environment."""
-        # The custom env should be used instead of default
-        assert response_templates.env is env
-
-
 class TestTemplateLoader:
     """Test template loading functionality."""
 
@@ -58,7 +39,7 @@ class TestTemplateLoader:
 
     def test_loader_package_name(self):
         """Test that loader is configured with correct package name."""
-        assert env.loader.package_name == "python_ddd_lib_no_docker_no_requirements_no_pypi"
+        assert env.loader.package_name == "app"
 
 
 class TestTemplateRendering:
@@ -128,21 +109,3 @@ class TestTemplateFilters:
         template = env.from_string("{{ text|title }}")
         result = template.render(text="hello world")
         assert result == "Hello World"
-
-
-class TestTemplateIntegration:
-    """Test integration with FastAPI."""
-
-    def test_response_templates_can_render(self):
-        """Test that response_templates can render templates."""
-        # Create a simple in-memory template
-        template = response_templates.env.from_string("Hello {{ name }}!")
-        result = template.render(name="FastAPI")
-        assert result == "Hello FastAPI!"
-
-    def test_response_templates_directory_configured(self):
-        """Test that response_templates has directory configured."""
-        # Jinja2Templates in Starlette stores directory as a string or Path
-        assert hasattr(response_templates, "env")
-        # The loader should have the templates configured
-        assert response_templates.env.loader is not None

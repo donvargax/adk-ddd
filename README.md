@@ -1,22 +1,54 @@
-# python-ddd-lib-no-docker-no-requirements-no-pypi
+# ADK Agent with DDD Utilities
 
+A production-ready ReAct agent built with Google's Agent Development Kit (ADK), featuring robust settings management and Jinja2 template rendering utilities from Domain-Driven Design patterns.
 
+## Features
 
-## Developer Documentation
+- **ADK ReAct Agent**: Production-ready agent with example tools (weather, time)
+- **Settings Management**: Pydantic-based configuration with environment variable support
+- **Template Rendering**: Jinja2 templates for dynamic content generation
+- **Comprehensive Dev Tooling**: Pre-commit hooks, multiple linters, type checking
+- **Agent Engine Deployment**: One-command deployment to Vertex AI
+- **Cross-Platform**: Works on Windows, macOS, and Linux using poethepoet
 
-Comprehensive developer documentation is available in [`docs/dev/`](./docs/dev/) covering testing, configuration, deployment, and all project features.
-
-### Quick Start for Developers
+## Quick Start
 
 ```bash
-# Install development environment
-make install
+# Install dependencies
+poe install
 
-# Run tests
-make tests
-
-# Auto-fix formatting
-make chores
+# Launch local playground
+poe playground
 ```
 
-See the [developer documentation](./docs/dev/README.md) for complete guides and reference.
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `poe install` | Install dependencies |
+| `poe playground` | Launch ADK playground |
+| `poe deploy` | Deploy to Vertex AI |
+| `poe tests` | Run all tests and checks |
+| `poe pytest` | Run tests with coverage |
+| `poe chores` | Auto-fix formatting |
+| `poe lock` | Update dependencies |
+
+## Project Structure
+
+```
+├── app/                    # Main package
+│   ├── agent.py            # Agent with example tools
+│   ├── agent_engine_app.py # Agent Engine wrapper
+│   ├── app_utils/          # Settings, templates, telemetry
+│   └── templates/          # Jinja2 templates
+├── tests/                  # Unit and integration tests
+└── docs/dev/               # Developer documentation
+```
+
+## Development
+
+See [AGENTS.md](./AGENTS.md) for best practices and [docs/dev/](./docs/dev/) for comprehensive guides.
+
+## License
+
+Apache 2.0

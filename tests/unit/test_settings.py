@@ -1,7 +1,6 @@
 """Tests for settings configuration."""
 
-from python_ddd_lib_no_docker_no_requirements_no_pypi.settings import settings
-from python_ddd_lib_no_docker_no_requirements_no_pypi.conf.settings import Settings
+from app.app_utils.settings import Settings, settings
 
 
 def test_settings_exists():

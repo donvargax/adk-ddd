@@ -160,5 +160,10 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
-# scm-version file
-python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py
+# scm-version file (old build system artifact)
+app/_version.py
+
+# ADK-specific files
+.requirements.txt
+app/app_utils/.requirements.txt
+.persist_vector_store

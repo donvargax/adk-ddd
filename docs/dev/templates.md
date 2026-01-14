@@ -16,10 +16,10 @@ Jinja2 is integrated with FastAPI to render HTML templates for web pages, emails
 
 ### Template Location
 
-Templates are stored in the `python_ddd_lib_no_docker_no_requirements_no_pypi/templates/` directory:
+Templates are stored in the `app/templates/` directory:
 
 ```
-python_ddd_lib_no_docker_no_requirements_no_pypi/
+app/
 └── templates/
     ├── base.html           # Base layout template
     ├── index.html          # Homepage template
@@ -32,14 +32,14 @@ python_ddd_lib_no_docker_no_requirements_no_pypi/
 
 ### Jinja2 Environment
 
-The Jinja2 environment is configured in `python_ddd_lib_no_docker_no_requirements_no_pypi/services/jinja.py`:
+The Jinja2 environment is configured in `app/services/jinja.py`:
 
 ```python
 from jinja2 import Environment, PackageLoader, select_autoescape
 
 # Create Jinja2 environment
 env = Environment(
-    loader=PackageLoader("python_ddd_lib_no_docker_no_requirements_no_pypi", "templates"),
+    loader=PackageLoader("app", "templates"),
     autoescape=select_autoescape(["html", "xml"]),
     trim_blocks=True,
     lstrip_blocks=True,
@@ -231,11 +231,11 @@ Transform variables with filters:
 Add custom filters to the Jinja2 environment:
 
 ```python
-# python_ddd_lib_no_docker_no_requirements_no_pypi/services/jinja.py
+# app/services/jinja.py
 from jinja2 import Environment, PackageLoader
 from datetime import datetime
 
-env = Environment(loader=PackageLoader("python_ddd_lib_no_docker_no_requirements_no_pypi", "templates"))
+env = Environment(loader=PackageLoader("app", "templates"))
 
 def format_datetime(value, format="%Y-%m-%d %H:%M:%S"):
     """Format datetime object."""
@@ -290,8 +290,8 @@ env.filters["nl2br"] = nl2br
 Add functions available in all templates:
 
 ```python
-# python_ddd_lib_no_docker_no_requirements_no_pypi/services/jinja.py
-from python_ddd_lib_no_docker_no_requirements_no_pypi.conf import settings
+# app/services/jinja.py
+from app.app_utils.settings import settings
 
 def url_for(endpoint: str, **params) -> str:
     """Generate URL for endpoint."""
@@ -378,7 +378,7 @@ Create reusable template functions with macros:
 Render templates in other contexts (tasks, CLI, emails):
 
 ```python
-from python_ddd_lib_no_docker_no_requirements_no_pypi.services.jinja import env
+from app.app_utils.jinja import env
 
 def send_welcome_email(user_email: str, user_name: str):
     """Send welcome email using template."""
@@ -398,8 +398,8 @@ def send_welcome_email(user_email: str, user_name: str):
 Use templates in Celery tasks:
 
 ```python
-from python_ddd_lib_no_docker_no_requirements_no_pypi.celery import celery
-from python_ddd_lib_no_docker_no_requirements_no_pypi.services.jinja import env
+from app.celery import celery
+from app.app_utils.jinja import env
 
 @celery.task
 def generate_report(report_id: int):
@@ -485,7 +485,7 @@ Enable debug mode during development:
 
 ```python
 env = Environment(
-    loader=PackageLoader("python_ddd_lib_no_docker_no_requirements_no_pypi", "templates"),
+    loader=PackageLoader("app", "templates"),
     autoescape=select_autoescape(["html", "xml"]),
     auto_reload=True,  # Reload templates on change (development only)
 )
@@ -534,7 +534,7 @@ env = Environment(
 ```python
 # Development environment with auto-reload
 env = Environment(
-    loader=PackageLoader("python_ddd_lib_no_docker_no_requirements_no_pypi", "templates"),
+    loader=PackageLoader("app", "templates"),
     autoescape=select_autoescape(["html", "xml"]),
     auto_reload=True,      # Reload on changes
     cache_size=0,           # Disable caching
@@ -546,7 +546,7 @@ env = Environment(
 ```python
 # Production environment optimized for performance
 env = Environment(
-    loader=PackageLoader("python_ddd_lib_no_docker_no_requirements_no_pypi", "templates"),
+    loader=PackageLoader("app", "templates"),
     autoescape=select_autoescape(["html", "xml"]),
     auto_reload=False,     # Don't reload
     cache_size=400,         # Cache compiled templates
@@ -565,7 +565,7 @@ Test that the Jinja2 environment is properly configured:
 # tests/services/test_jinja.py
 from jinja2 import Environment
 from fastapi.templating import Jinja2Templates
-from python_ddd_lib_no_docker_no_requirements_no_pypi.services.jinja import env, response_templates
+from app.app_utils.jinja import env, response_templates
 
 
 def test_env_exists():

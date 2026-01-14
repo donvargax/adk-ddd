@@ -65,7 +65,7 @@ repos:
         types: [python]
         pass_filenames: false
         args:
-          - "python_ddd_lib_no_docker_no_requirements_no_pypi"
+          - "app"
           - "tests"
 
       - id: mypy
@@ -75,7 +75,7 @@ repos:
         types: [python]
         pass_filenames: false
         args:
-          - "python_ddd_lib_no_docker_no_requirements_no_pypi"
+          - "app"
           - "tests"
 
       - id: pytest

@@ -33,13 +33,13 @@ tests/
 
 ```bash
 # Run all tests
-make test
+poe test
 
 # Run only pytest (skip linting and type checks)
-make pytest
+poe pytest
 
 # Run tests with verbose output
-make pytest_loud
+poe pytest_loud
 
 # Run specific test file
 pytest tests/test_www.py
@@ -56,15 +56,15 @@ pytest -k "test_cache"
 The project is configured to generate test coverage reports automatically:
 
 ```bash
-# Run tests with coverage (default for make pytest)
-pytest --cov=./python_ddd_lib_no_docker_no_requirements_no_pypi --cov-report=term-missing tests
+# Run tests with coverage (default for poe pytest)
+pytest --cov=./app --cov-report=term-missing tests
 
 # Generate HTML coverage report
-pytest --cov=./python_ddd_lib_no_docker_no_requirements_no_pypi --cov-report=html tests
+pytest --cov=./app --cov-report=html tests
 # Open htmlcov/index.html in your browser
 
 # Show coverage for specific file
-pytest --cov=./python_ddd_lib_no_docker_no_requirements_no_pypi/services/cache.py tests/services/test_cache.py
+pytest --cov=./app/services/cache.py tests/services/test_cache.py
 ```
 
 ### Running Specific Test Types
@@ -161,7 +161,7 @@ async def test_with_mock():
 
 ```python
 @pytest.mark.asyncio
-@patch('python_ddd_lib_no_docker_no_requirements_no_pypi.services.cache.get_cached')
+@patch('app.services.cache.get_cached')
 async def test_with_patched_cache(mock_get_cached):
     """Test with patched cache function."""
     mock_get_cached.return_value = "cached_value"
@@ -178,7 +178,7 @@ async def test_with_patched_cache(mock_get_cached):
 @patch.dict(os.environ, {"DATABASE_URL": "sqlite+aiosqlite:///:memory:"})
 async def test_with_custom_env():
     """Test with custom environment variables."""
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.settings import settings
+    from app.settings import settings
     settings.reload()  # Reload settings with new env vars
     assert settings.database_url == "sqlite+aiosqlite:///:memory:"
 ```
@@ -190,16 +190,16 @@ async def test_with_custom_env():
 ```python
 def test_settings_load():
     """Test settings are loaded correctly."""
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.settings import settings
+    from app.settings import settings
 
-    assert settings.project_name == "python_ddd_lib_no_docker_no_requirements_no_pypi"
+    assert settings.project_name == "app"
     assert settings.debug is not None
 
 def test_settings_validation():
     """Test settings validation."""
     import os
     from unittest.mock import patch
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.settings import Settings
+    from app.settings import Settings
 
     with patch.dict(os.environ, {"REQUIRED_VAR": "value"}):
         settings = Settings()
@@ -207,7 +207,7 @@ def test_settings_validation():
 
 def test_settings_with_env_file():
     """Test loading settings from .env file."""
-    from python_ddd_lib_no_docker_no_requirements_no_pypi.settings import settings
+    from app.settings import settings
 
     # Settings automatically loads from .env if present
     assert hasattr(settings, "project_name")
@@ -238,13 +238,13 @@ def test_settings_with_env_file():
 
 ```bash
 # Generate coverage report
-make pytest
+poe pytest
 
 # View coverage for specific file
-pytest --cov=./python_ddd_lib_no_docker_no_requirements_no_pypi/services/cache.py tests/services/test_cache.py
+pytest --cov=./app/services/cache.py tests/services/test_cache.py
 
 # Fail if coverage is below threshold
-pytest --cov=./python_ddd_lib_no_docker_no_requirements_no_pypi --cov-fail-under=80 tests
+pytest --cov=./app --cov-fail-under=80 tests
 ```
 
 ### Coverage Configuration
@@ -255,7 +255,7 @@ Coverage is configured in `pyproject.toml`:
 [tool.coverage.run]
 concurrency = ["thread", "greenlet"]
 omit = [
-  "./python_ddd_lib_no_docker_no_requirements_no_pypi/_version.py",
+  "./app/_version.py",
 ]
 ```
 
@@ -384,7 +384,7 @@ See the [GitHub Actions documentation](./github.md) for more details on CI confi
 
 ```bash
 # Make sure the package is installed in development mode
-make install
+poe install
 ```
 
 **Async Tests Not Running**
