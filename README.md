@@ -23,15 +23,15 @@ poe playground
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `poe install` | Install dependencies |
-| `poe playground` | Launch ADK playground |
-| `poe deploy` | Deploy to Vertex AI |
-| `poe tests` | Run all tests and checks |
-| `poe pytest` | Run tests with coverage |
-| `poe chores` | Auto-fix formatting |
-| `poe lock` | Update dependencies |
+| Command          | Description              |
+| ---------------- | ------------------------ |
+| `poe install`    | Install dependencies     |
+| `poe playground` | Launch ADK playground    |
+| `poe deploy`     | Deploy to Vertex AI      |
+| `poe tests`      | Run all tests and checks |
+| `poe pytest`     | Run tests with coverage  |
+| `poe chores`     | Auto-fix formatting      |
+| `poe lock`       | Update dependencies      |
 
 ## Project Structure
 
@@ -51,4 +51,4 @@ See [AGENTS.md](./AGENTS.md) for best practices and [docs/dev/](./docs/dev/) for
 
 ## License
 
-Apache 2.0
+[LICENSE](./LICENSE)
